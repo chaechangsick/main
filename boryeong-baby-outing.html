@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보령 아기 나들이</title>
+<meta name="claude:search" content="보령(대천)에서 13~14개월 아기와 갈 만한 키즈카페와 실내 나들이 장소를 이동시간별로 한 장에 정리한 안내지. 1시간 이내와 1~2시간 거리로 나누어 장소, 거리, 아기에게 좋은 점, 확인할 점을 표로 보여 준다. 동심원 지도 그림과 겨울 나들이 체크리스트가 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 정돈된 육아 안내지, 한 장으로 끝나는 메모
+   IDEA: 냉장고에 붙여두는 동심원 나들이 지도 카드
+   PICTURE: 보령을 중심으로 1시간·2시간 동심원, 방향대로 놓인 장소 점
+   COLOUR and TYPE: 대천 바다 청록 + 모래색 바탕 + 산호색 포인트 / Jua 제목, Gowun Dodum 본문
+   LAYOUT: 상단 결론+지도, 아래 두 개 표(1시간 이내 / 1~2시간), 마지막 체크리스트 */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ec,#10262b);--card:light-dark(#ffffff,#163338);--ink:light-dark(#173338,#eef4f2);--mute:light-dark(#5b6f72,#a9bdbd);--sea:light-dark(#0f7c84,#4fc3c4);--sea2:light-dark(#cfeae8,#1d4a4f);--sand:light-dark(#f1e3c8,#2a4246);--coral:light-dark(#e8603c,#ff8a66);--line:light-dark(#e6dccb,#2c4a4f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1,h2{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:26px;display:flex;align-items:center;gap:10px;margin:36px 0 12px}
+h2 .pill{font:15px "Gowun Dodum",sans-serif;background:var(--sea);color:var(--bg);padding:3px 12px;border-radius:99px}
+h2.far .pill{background:var(--coral)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.lead{font-size:17px;margin:14px 0 0}
+.sum{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.sum li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.sum b{color:var(--sea)}.sum li:nth-child(2) b{color:var(--coral)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.map{width:100%;height:auto;display:block}
+.map text{font-family:"Gowun Dodum",sans-serif;fill:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th{text-align:left;font-weight:400;font-size:13px;color:var(--mute);background:var(--sand);padding:9px 12px}
+td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+td.n{font-family:Jua,sans-serif;font-size:17px;white-space:nowrap}
+td.t{white-space:nowrap;color:var(--sea);font-weight:700}
+.far-t td.t{color:var(--coral)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--sea2);margin:2px 4px 0 0;white-space:nowrap}
+.chk{color:var(--coral);font-weight:700}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.tips li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tips b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:18px;color:var(--sea)}
+.foot{margin-top:28px;font-size:13px;color:var(--mute)}
+.foot a{color:var(--sea)}
+@media(max-width:760px){.top{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(6em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute);font-family:"Gowun Dodum",sans-serif;font-size:12px}.stack td:empty{display:none}.stack tr+tr{border-top:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+  <section class="top">
+    <div>
+      <h1>보령에서 13~14개월 아기랑 갈 만한 곳</h1>
+      <p class="lead">12월 겨울이라 <b>실내·유모차 가능·수유실 있는 곳</b> 위주로 골랐습니다. 결론부터 말씀드리면:</p>
+      <ul class="sum">
+        <li><b>가까운 곳(1시간 이내)</b> — 가볍게는 대천 키즈카페, 하루 나들이는 <b>서천 국립생태원(에코리움)</b>이 1순위</li>
+        <li><b>조금 멀리(1~2시간)</b> — <b>대전 신세계 아쿠아리움</b>, <b>국립세종수목원 실내 온실</b> 추천</li>
+      </ul>
+      <p class="note">이동시간은 대천(보령 시내)에서 자가용 기준 대략치이며, 교통 상황에 따라 달라집니다. 요금·운영시간은 바뀔 수 있어 출발 전 확인을 권합니다.</p>
+    </div>
+    <svg class="map" viewBox="0 0 440 400" role="img" aria-label="보령 중심 이동시간 동심원 지도">
+      <circle cx="200" cy="210" r="175" fill="var(--sand)" opacity=".7"/>
+      <circle cx="200" cy="210" r="95" fill="var(--sea2)"/>
+      <circle cx="200" cy="210" r="175" fill="none" stroke="var(--coral)" stroke-dasharray="5 6"/>
+      <circle cx="200" cy="210" r="95" fill="none" stroke="var(--sea)" stroke-dasharray="5 6"/>
+      <text x="200" y="128" text-anchor="middle" font-size="12" fill="var(--sea)">1시간</text>
+      <text x="200" y="48" text-anchor="middle" font-size="12" fill="var(--coral)">2시간</text>
+      <circle cx="200" cy="210" r="13" fill="var(--sea)"/>
+      <text x="200" y="240" text-anchor="middle" font-size="16" font-family="Jua">보령(대천)</text>
+      <g id="pts"></g>
+    </svg>
+  </section>
+
+  <h2><span class="pill">1시간 이내</span>가까운 곳</h2>
+  <table class="stack"><thead><tr><th>장소</th><th>거리</th><th>아기에게 좋은 점</th><th>미리 확인할 점</th></tr></thead><tbody id="near"></tbody></table>
+
+  <h2 class="far"><span class="pill">1~2시간</span>조금 멀리</h2>
+  <table class="stack far-t"><thead><tr><th>장소</th><th>거리</th><th>아기에게 좋은 점</th><th>미리 확인할 점</th></tr></thead><tbody id="far"></tbody></table>
+
+  <h2>13~14개월 나들이 체크리스트</h2>
+  <ul class="tips">
+    <li><b>낮잠 맞춰 출발</b>낮잠 시간에 차로 이동하면 아기도 편하고 도착 후 컨디션이 좋습니다.</li>
+    <li><b>영아존 있는 곳</b>걸음마 시기라 큰 아이들과 분리된 영아(베이비)존이 있는 키즈카페가 안전합니다.</li>
+    <li><b>유모차 + 아기띠</b>박물관·수목원은 넓어 유모차가 편하고, 혼잡한 곳은 아기띠가 낫습니다.</li>
+    <li><b>겨울 옷차림</b>실내는 덥고 바깥은 추우니 벗기 쉬운 겹옷으로 입히세요.</li>
+    <li><b>휴관일 확인</b>국립시설은 대부분 월요일 휴관입니다. 공휴일 다음날 휴관 여부도 확인하세요.</li>
+    <li><b>챙길 것</b>기저귀·물티슈·여벌옷·간식·물·양말(키즈카페 필수)</li>
+  </ul>
+
+  <p class="foot">'확인필요' 표시는 인터넷 검색으로 정확히 확인하지 못한 내용입니다. 참고: <a href="https://mom-mom.net/travel/places/65c49b6981eee355e54cfdec">맘맘 보령 키즈카페</a> · <a href="https://www.yugacrew.com/crewletter/seocheon-kids-places">유가크루 서천 아이 나들이</a> · <a href="https://www.wikitree.co.kr/articles/1120625">위키트리 국립생태원</a> · 2026년 12월 정리</p>
+</div>
+<script>
+{
+const near=[
+ {n:"플레이153 (대천 키즈카페)",t:"시내",g:["실내","수유실","기저귀대"],d:"대천로 288. 무료 주차, 예약 없이 현장 접수. 12개월 이하 무료로 안내되어 있음",c:"13~14개월 요금·영아존 유무 <span class=chk>확인필요</span>",a:0,r:0},
+ {n:"호텔 쏠레르 키즈라운지",t:"약 15분",g:["실내","수유실","유아화장실"],d:"대천해수욕장 호텔 1층 대형 키즈카페. 호텔 식당 음식 주문 가능",c:"외부 손님 이용 가능 여부·요금 <span class=chk>확인필요</span>",a:180,r:45},
+ {n:"보령석탄박물관",t:"약 20분",g:["실내","저렴"],d:"실내 전시라 겨울에 가볍게 다녀오기 좋음",c:"유모차 동선·운영시간 <span class=chk>확인필요</span>",a:-60,r:45},
+ {n:"서천 국립생태원 ★",t:"약 40분",g:["실내 온실","유모차","만6세 이하 무료"],d:"실내 온실 '에코리움'에서 열대·사막·극지 동식물 관람. 겨울 철새도 볼 수 있음",c:"월요일 휴관, 동절기(11~2월) 17시 마감·매표 16시 마감",a:95,r:72},
+ {n:"서천 씨큐리움 (국립해양생물자원관)",t:"약 45분",g:["실내","해양생물"],d:"바다생물 전시. 생태원과 같은 날 묶어서 가기 좋음",c:"키즈 놀이공간 유무·휴관일 <span class=chk>확인필요</span>",a:115,r:85},
+];
+const far=[
+ {n:"대전 신세계 아쿠아리움",t:"약 1시간 30분",g:["실내","백화점 내","수유실"],d:"백화점 안에 있어 식사·수유실·화장실 이용이 편함. 물고기 구경에 아기 반응이 좋은 편",c:"요금·영아 무료 기준 <span class=chk>확인필요</span>",a:18,r:165},
+ {n:"국립세종수목원 사계절전시온실",t:"약 1시간 20분",g:["실내 온실","유모차"],d:"겨울에도 따뜻한 대형 온실. 넓고 평평해 유모차 산책에 좋음",c:"월요일 휴관 여부·요금 <span class=chk>확인필요</span>",a:300,r:160},
+ {n:"대전 국립중앙과학관",t:"약 1시간 30분",g:["실내","넓은 전시장"],d:"유아 체험 공간이 있는 것으로 알려짐. 하루 코스로 여유 있게",c:"영유아 체험관 이용 연령·예약 <span class=chk>확인필요</span>",a:0,r:165},
+ {n:"국립공주박물관 / 국립부여박물관",t:"약 1시간",g:["실내","조용함"],d:"한적하고 유모차 산책하기 무난. 어린이박물관 운영 여부는 시기별로 다름",c:"어린이 공간 운영 여부 <span class=chk>확인필요</span>",a:315,r:105},
+];
+const row=p=>`<tr><td class="n">${p.n}</td><td class="t">${p.t}</td><td>${p.d}<br>${p.g.map(x=>`<span class="tag">${x}</span>`).join('')}</td><td>${p.c}</td></tr>`;
+document.getElementById('near').innerHTML=near.map(row).join('');
+document.getElementById('far').innerHTML=far.map(row).join('');
+const pts=document.getElementById('pts');
+const lab={"플레이153 (대천 키즈카페)":"","호텔 쏠레르 키즈라운지":"쏠레르","보령석탄박물관":"석탄박물관","서천 국립생태원 ★":"국립생태원","서천 씨큐리움 (국립해양생물자원관)":"씨큐리움","대전 신세계 아쿠아리움":"대전 아쿠아리움","국립세종수목원 사계절전시온실":"세종수목원","대전 국립중앙과학관":"중앙과학관","국립공주박물관 / 국립부여박물관":"공주·부여박물관"};
+const dx={"씨큐리움":-1,"쏠레르":-1};
+pts.innerHTML=[...near.map(p=>({...p,c2:'var(--sea)'})),...far.map(p=>({...p,c2:'var(--coral)'}))].filter(p=>lab[p.n]).map(p=>{
+ const a=p.a*Math.PI/180,x=200+Math.cos(a)*p.r,y=210+Math.sin(a)*p.r,L=lab[p.n],left=dx[L]===-1||x>330;
+ return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${p.c2}" stroke="var(--bg)" stroke-width="2"/><text x="${(x+(left?-11:11)).toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="14" text-anchor="${left?'end':'start'}">${L}</text>`}).join('');
+}
+</script>
+</body>
+</html>
