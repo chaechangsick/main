@@ -28,6 +28,22 @@
 | 열처리 4호 | 14.5 ~ 20.0mm |
 | 빈 구간(11.3~11.37, 12.9~13.0, 14.4~14.5)·20mm 초과 | 미배정 |
 
+## 강종
+- SAE9254 와 9254S(S9254)는 같은 강종 → "SAE9254"로 묶어서 집계한다.
+
+## IT-WIRE 출고량 대시보드 갱신 (사용자가 출고 엑셀을 주면 바로 실행)
+
+대시보드: https://claude.ai/artifact/K8QfWPCX8SpSECfBx2j4eT (slug `92cd4921-b4f3-4559-a626-e4632d0ea368`, Data 타입)
+
+1. `python3 scripts/itwire_ship_update.py <받은 엑셀 파일들>` 실행
+   - 시트를 머리글로 판별: `Invoice Date` = 수출, `거래명세서일` = 내수(와이에이치오토 = 자동차)
+   - 새 파일이 덮는 기간(수출·내수 각각)만 교체하고 나머지 기간은 유지 → 누계 파일·월 파일 모두 가능
+   - 결과 `data/itwire_shipments.csv` (저장소에 누적 보관)
+2. `upload_asset`으로 CSV 업로드 → `datasets/ship` 문서를 `update` (source.url, source.name, updated.at)
+3. 페이지(`files/index.html`)는 고칠 필요 없음: 기간·월 열·마지막 출고일은 데이터에서 자동 계산
+4. `data/users/<id>/check` 로 확인 후, 바뀐 총계·기간을 사용자에게 보고하고 CSV를 커밋
+- 주의: 내수 엑셀에는 TOTAL 행이 없다(수출·생산실적에는 있음). 첫 행을 잘라내지 말 것 — 스크립트는 날짜 없는 행만 제외함.
+
 ## LABO JAPAN
 - 1~3월 "LABO JAPAN" = 4월~ "(주)LABO JAPAN" 동일 업체.
 - 코일 단위중량 1,300kg 이상 → FUJIOKA, 미만 → NAGASAKI.
