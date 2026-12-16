@@ -17,7 +17,7 @@ OUT = os.path.join(ROOT, 'data', 'itwire_shipments.csv')
 LABO_KG = 1300          # LABO JAPAN: 단위중량 이상 FUJIOKA, 미만 NAGASAKI
 STEEL_SAME = {'9254S': 'SAE9254', 'S9254': 'SAE9254'}   # 같은 강종으로 묶음
 COLS = ['src', 'date', 'ym', 'month', 'gubun', 'customer', 'buyer_raw', 'steel', 'ts', 'dia', 'unit_kg', 'kg',
-        'product', 'ship_type', 'equip27']
+        'product', 'ship_type', 'equip27', 'item_no']
 
 
 def equip27(d):
@@ -70,7 +70,8 @@ def convert(kind, df):
         d = pd.to_datetime(date)
         rows.append(dict(src=kind, date=d.strftime('%Y-%m-%d'), ym=d.strftime('%Y-%m'), month=d.month, gubun=gubun,
                          customer=cust, buyer_raw=buyer, steel=steel, ts=ts, dia=dia, unit_kg=unit,
-                         kg=float(r['4)총중량']), product=prod, ship_type=r['출고구분'], equip27=equip27(dia)))
+                         kg=float(r['4)총중량']), product=prod, ship_type=r['출고구분'], equip27=equip27(dia),
+                         item_no=str(r.get('품번', '') or '').strip()))
     return pd.DataFrame(rows, columns=COLS)
 
 
@@ -86,7 +87,9 @@ def main(paths):
             new.append(c)
     if not new: sys.exit('출고 시트를 찾지 못했습니다 (Invoice Date / 거래명세서일 머리글 확인필요)')
     new = pd.concat(new, ignore_index=True)
-    old = pd.read_csv(OUT, dtype={'ts': str}) if os.path.exists(OUT) else pd.DataFrame(columns=COLS)
+    old = pd.read_csv(OUT, dtype={'ts': str, 'item_no': str}) if os.path.exists(OUT) else pd.DataFrame(columns=COLS)
+    for c in COLS:
+        if c not in old.columns: old[c] = ''
     keep = old
     for kind, g in new.groupby('src'):
         lo, hi = g.date.min(), g.date.max()
