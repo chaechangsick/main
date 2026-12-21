@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IT-WIRE 작업지시 특이사항</title>
-<meta name="claude:search" content="IT-WIRE 작업지시 특이사항을 신선과 열처리로 나누어 등록하고 조회하는 공유 대장입니다. 구분(수출·내수·자동차), 강종, 업체명으로 걸러 보고, 신선은 쇼트기·BGM·2차신선·외관확인, 열처리는 ECT 관리 회수·범위 이탈 시 조치·단중·제품중량 제한을 기록합니다. 하늘색 상단 띠 아래 필터와 표가 있는 업무용 조회 화면입니다.">
+<meta name="claude:search" content="IT-WIRE 작업지시 특이사항을 신선과 열처리로 나누어 등록하고 조회하는 공유 대장입니다. 구분(수출·내수·자동차), 강종, 업체명·수출 BUYER로 걸러 보고, 신선은 쇼트기·BGM·2차신선·외관확인, 열처리는 ECT 관리 회수·범위 이탈 시 조치·단중·제품중량 제한을 기록합니다. 하늘색 상단 띠 아래 필터와 표가 있는 업무용 조회 화면입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -78,6 +78,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="bar">
     <div class="grp"><span>구분</span><div class="chips" id="f-gb"></div></div>
     <div class="grp"><span>강종</span><div class="chips" id="f-sg"></div></div>
+    <div class="grp" id="g-buyer" hidden><span>수출 BUYER</span><div class="chips" id="f-by"></div></div>
     <div class="grp" style="flex:1 1 200px"><span>업체명 / 내용 검색</span><input id="f-q" type="search" placeholder="예: 업체명, ECT"></div>
     <div class="acts">
       <button class="btn ghost" id="copy">표 복사</button>
@@ -96,6 +97,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <label>공정<select id="e-kind"><option>신선</option><option>열처리</option></select></label>
       <label>구분<select id="e-gb"><option>수출</option><option>내수</option><option>자동차</option></select></label>
       <label>강종<input id="e-sg" list="sg-list" placeholder="9254S / 62B" required></label>
+      <label id="l-buyer">수출 BUYER<select id="e-buyer"></select></label>
       <label id="l-cust">업체명<input id="e-cust" list="cust-list" required></label>
 
       <div class="sec s-only">신선 특이사항</div>
@@ -130,12 +132,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GB=['전체','수출','내수','자동차'];
+const BUYERS=['CHUO NAGASAKI','CHUO FUJIOKA','CHUO TAIWAN','CHUO INDONESIA','TIGER STEEL','PRIORITY','LIBERTY'];
+const ETC='기타 (직접 입력)';
 const FIELDS={kind:'e-kind',gb:'e-gb',sg:'e-sg',cust:'e-cust',shot:'e-shot',bgm:'e-bgm',d2:'e-d2',vis:'e-vis',visd:'e-visd',ectn:'e-ectn',ectr:'e-ectr',ecta:'e-ecta',unit:'e-unit',kg:'e-kg',memo:'e-memo'};
 const COLS={
   신선:[['구분','gb'],['강종','sg'],['업체명','cust'],['쇼트기','shot'],['BGM','bgm'],['2차신선','d2'],['외관확인','vis'],['외관확인 내용','visd'],['비고','memo'],['수정일','upd']],
-  열처리:[['구분','gb'],['강종','sg'],['BUYER(업체)','cust'],['ECT 회수','ectn'],['ECT 범위','ectr'],['범위 이상 시 조치','ecta'],['단중','unit'],['중량 제한(kg)','kg'],['비고','memo'],['수정일','upd']]
+  열처리:[['구분','gb'],['강종','sg'],['업체 / BUYER','cust'],['ECT 회수','ectn'],['ECT 범위','ectr'],['범위 이상 시 조치','ecta'],['단중','unit'],['중량 제한(kg)','kg'],['비고','memo'],['수정일','upd']]
 };
-const st={kind:'신선',gb:'전체',sg:'전체',q:'',rows:[],edit:null};
+const st={kind:'신선',gb:'전체',sg:'전체',by:'전체',q:'',rows:[],edit:null};
 try{const s=JSON.parse(localStorage.getItem('itw-f')||'{}');Object.assign(st,{kind:s.kind||'신선',gb:s.gb||'전체',sg:s.sg||'전체'})}catch{}
 let db=null,col=null,canWrite=true;
 
@@ -145,7 +149,7 @@ const keep=()=>{try{localStorage.setItem('itw-f',JSON.stringify({kind:st.kind,gb
 
 function filtered(){
   const q=st.q.trim().toLowerCase();
-  return st.rows.filter(r=>r.kind===st.kind&&(st.gb==='전체'||r.gb===st.gb)&&(st.sg==='전체'||r.sg===st.sg)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)))
+  return st.rows.filter(r=>r.kind===st.kind&&(st.gb==='전체'||r.gb===st.gb)&&(st.sg==='전체'||r.sg===st.sg)&&(st.gb!=='수출'||st.by==='전체'||r.cust===st.by)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(a.gb+a.sg+a.cust).localeCompare(b.gb+b.sg+b.cust,'ko'));
 }
 function chips(){
@@ -153,6 +157,10 @@ function chips(){
   if(!sgs.includes(st.sg))st.sg='전체';
   $('f-gb').innerHTML=GB.map(g=>`<button class="chip" data-gb="${esc(g)}" aria-pressed="${st.gb===g}">${esc(g)}</button>`).join('');
   $('f-sg').innerHTML=sgs.map(g=>`<button class="chip" data-sg="${esc(g)}" aria-pressed="${st.sg===g}">${esc(g)}</button>`).join('');
+  $('g-buyer').hidden=st.gb!=='수출';
+  const bys=['전체',...new Set([...BUYERS,...st.rows.filter(r=>r.gb==='수출').map(r=>r.cust).filter(Boolean)])];
+  if(!bys.includes(st.by))st.by='전체';
+  $('f-by').innerHTML=bys.map(g=>`<button class="chip" data-by="${esc(g)}" aria-pressed="${st.by===g}">${esc(g)}</button>`).join('');
   $('sg-list').innerHTML=sgs.slice(1).map(s=>`<option>${esc(s)}</option>`).join('');
   $('cust-list').innerHTML=[...new Set(st.rows.map(r=>r.cust).filter(Boolean))].sort().map(s=>`<option>${esc(s)}</option>`).join('');
 }
@@ -174,12 +182,17 @@ function render(){
   if(!rows.length){$('list').innerHTML=`<div class="empty">${st.rows.some(r=>r.kind===st.kind)?'조건에 맞는 특이사항이 없습니다.':`등록된 ${st.kind} 특이사항이 없습니다.<br>오른쪽 위 <b>+ 특이사항 등록</b>으로 추가하세요.`}</div>`;return}
   $('list').innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0">${cols.map(c=>`<td>${cell(r,c[1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-function showKind(){const k=$('e-kind').value;for(const e of document.querySelectorAll('.s-only'))e.hidden=k!=='신선';for(const e of document.querySelectorAll('.h-only'))e.hidden=k!=='열처리';$('l-cust').firstChild.textContent=k==='열처리'?'업체명 (수출 BUYER)':'업체명'}
+function showKind(){const k=$('e-kind').value;for(const e of document.querySelectorAll('.s-only'))e.hidden=k!=='신선';for(const e of document.querySelectorAll('.h-only'))e.hidden=k!=='열처리';showBuyer()}
+function showBuyer(){const ex=$('e-gb').value==='수출',etc=$('e-buyer').value===ETC;$('l-buyer').hidden=!ex;$('l-cust').hidden=ex&&!etc;$('l-cust').firstChild.textContent=ex?'BUYER명 직접 입력':'업체명';if(ex&&!etc)$('e-cust').value=$('e-buyer').value}
 function open(r){
   st.edit=r?.id||null;
   $('dlg-t').textContent=r?'특이사항 수정':'특이사항 등록';
   for(const [k,id] of Object.entries(FIELDS))$(id).value=r?(r[k]??''):'';
   if(!r){$('e-kind').value=st.kind;$('e-gb').value=st.gb==='전체'?'수출':st.gb;$('e-sg').value=st.sg==='전체'?'':st.sg}
+  $('e-buyer').innerHTML=[...BUYERS,ETC].map(b=>`<option>${esc(b)}</option>`).join('');
+  const c=$('e-cust').value;$('e-buyer').value=!c?BUYERS[0]:BUYERS.includes(c)?c:ETC;
+  if(!r&&st.gb==='수출'&&st.by!=='전체'&&BUYERS.includes(st.by))$('e-buyer').value=st.by;
+  if($('e-buyer').value===ETC&&BUYERS.includes(c))$('e-cust').value='';
   $('del').hidden=!r;
   showKind();$('dlg').showModal();
 }
@@ -207,12 +220,14 @@ async function copy(){
 }
 
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.kind=b.dataset.k;keep();render()}});
-document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.gb)st.gb=b.dataset.gb;if(b.dataset.sg)st.sg=b.dataset.sg;keep();render()});
+document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.gb)st.gb=b.dataset.gb;if(b.dataset.sg)st.sg=b.dataset.sg;if(b.dataset.by)st.by=b.dataset.by;keep();render()});
 $('f-q').addEventListener('input',e=>{st.q=e.target.value;render()});
 $('list').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)open(st.rows.find(r=>r.id===tr.dataset.id))});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-id]');if(tr)open(st.rows.find(r=>r.id===tr.dataset.id))}});
 $('add').addEventListener('click',()=>open(null));
 $('e-kind').addEventListener('change',showKind);
+$('e-gb').addEventListener('change',()=>{if($('e-gb').value==='수출'&&!BUYERS.includes($('e-cust').value))$('e-buyer').value=$('e-cust').value?ETC:BUYERS[0];else if($('e-gb').value!=='수출'&&BUYERS.includes($('e-cust').value))$('e-cust').value='';showBuyer()});
+$('e-buyer').addEventListener('change',()=>{if($('e-buyer').value===ETC)$('e-cust').value='';showBuyer()});
 $('cancel').addEventListener('click',()=>$('dlg').close());
 $('frm').addEventListener('submit',e=>{e.preventDefault();save()});
 $('del').addEventListener('click',del);
