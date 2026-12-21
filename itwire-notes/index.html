@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT-WIRE 작업지시 특이사항</title>
+<meta name="claude:search" content="IT-WIRE 작업지시 특이사항을 신선과 열처리로 나누어 등록하고 조회하는 공유 대장입니다. 구분(수출·내수·자동차), 강종, 업체명으로 걸러 보고, 신선은 쇼트기·BGM·2차신선·외관확인, 열처리는 ECT 관리 회수·범위 이탈 시 조치·단중·제품중량 제한을 기록합니다. 하늘색 상단 띠 아래 필터와 표가 있는 업무용 조회 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--sky:light-dark(#4fb3e8,#16466b);--sky2:light-dark(#e6f4fc,#12263a);--line:light-dark(#d5e2ec,#25405a);--mute:light-dark(#50657d,#9fb3c8);--acc:#ff7a1a;--card:light-dark(#ffffff,#0f2033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+header{background:var(--sky);color:#fff;padding:22px 16px 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 4px;font-weight:800;color:#fff}
+.sub{margin:0 0 16px;font-size:15px;opacity:.95}
+.tabs{display:flex;gap:4px}
+.tabs button{font:inherit;font-weight:700;font-size:17px;border:0;padding:12px 22px;min-height:48px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.22);color:#fff;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs .n{font-weight:500;font-size:14px;margin-left:6px;opacity:.8}
+main{padding:18px 0 40px}
+.bar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;background:var(--sky2);border-radius:12px;padding:14px 16px}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp>span{font-size:13px;color:var(--mute);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:transparent;color:#d23b1f;border:1px solid #e9a99a}
+.acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;font-size:14px;color:var(--mute);gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;border-bottom:2px solid var(--ink);padding:8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--sky2)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--sky2);white-space:nowrap}
+.tag.수출{background:#ffe7d4;color:#8a3a00}.tag.자동차{background:#dcefdc;color:#1d5a20}.tag.내수{background:#e2e9f7;color:#22407a}
+.y{font-weight:700;color:var(--acc)}
+.memo{white-space:pre-wrap;max-width:28em}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,15,30,.55)}
+.dh{background:var(--sky);color:#fff;padding:14px 18px;font-weight:800;font-size:19px}
+.db{padding:16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.db .full{grid-column:1/-1}
+.db label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute);font-weight:500}
+.sec{grid-column:1/-1;font-weight:700;font-size:15px;color:var(--ink);border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.df{display:flex;gap:8px;justify-content:flex-end;padding:0 18px 18px;flex-wrap:wrap}
+.df .btn.del{margin-right:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.db{grid-template-columns:minmax(0,1fr)}.tabs button{padding:10px 14px;font-size:16px}.acts{margin-left:0}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tbody tr{border-bottom:1px solid var(--line)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><div class="wrap">
+  <h1>IT-WIRE 작업지시 특이사항</h1>
+  <p class="sub">구분 · 강종 · 업체명으로 찾고, 행을 누르면 수정합니다.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-s" data-k="신선" aria-selected="true">신선<span class="n" id="cnt-s"></span></button>
+    <button role="tab" id="tab-h" data-k="열처리" aria-selected="false">열처리<span class="n" id="cnt-h"></span></button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="bar">
+    <div class="grp"><span>구분</span><div class="chips" id="f-gb"></div></div>
+    <div class="grp"><span>강종</span><div class="chips" id="f-sg"></div></div>
+    <div class="grp" style="flex:1 1 200px"><span>업체명 / 내용 검색</span><input id="f-q" type="search" placeholder="예: 업체명, ECT"></div>
+    <div class="acts">
+      <button class="btn ghost" id="copy">표 복사</button>
+      <button class="btn" id="add">+ 특이사항 등록</button>
+    </div>
+  </div>
+  <div class="meta"><span id="status">불러오는 중…</span><span id="shown"></span></div>
+  <div id="list"></div>
+  <p class="note">저장된 내용은 이 페이지를 여는 팀원 모두에게 같이 보입니다. 표 복사 → 엑셀에 붙여넣기 가능.</p>
+</main>
+
+<dialog id="dlg">
+  <form id="frm" method="dialog">
+    <div class="dh" id="dlg-t">특이사항 등록</div>
+    <div class="db">
+      <label>공정<select id="e-kind"><option>신선</option><option>열처리</option></select></label>
+      <label>구분<select id="e-gb"><option>수출</option><option>내수</option><option>자동차</option></select></label>
+      <label>강종<input id="e-sg" list="sg-list" placeholder="9254S / 62B" required></label>
+      <label id="l-cust">업체명<input id="e-cust" list="cust-list" required></label>
+
+      <div class="sec s-only">신선 특이사항</div>
+      <label class="s-only">쇼트기<select id="e-shot"><option value="">-</option><option>사용</option><option>미사용</option></select></label>
+      <label class="s-only">BGM<select id="e-bgm"><option value="">-</option><option>사용</option><option>미사용</option></select></label>
+      <label class="s-only">2차신선<select id="e-d2"><option value="">-</option><option>유</option><option>무</option></select></label>
+      <label class="s-only">외관확인<select id="e-vis"><option value="">-</option><option>필요</option><option>불필요</option></select></label>
+      <label class="s-only full">외관확인 내용<input id="e-visd" placeholder="확인 항목·기준"></label>
+
+      <div class="sec h-only">열처리 특이사항</div>
+      <label class="h-only">ECT 관리 회수<input id="e-ectn" placeholder="예: 코일당 2회"></label>
+      <label class="h-only">ECT 관리 범위<input id="e-ectr" placeholder="관리 기준"></label>
+      <label class="h-only full">ECT 범위 이상 시 조치<textarea id="e-ecta" placeholder="예: 해당 구간 절단 후 재검사, 영업 통보"></textarea></label>
+      <label class="h-only">단중<select id="e-unit"><option value="">-</option><option>1톤</option><option>2톤</option></select></label>
+      <label class="h-only">제품중량 제한 (kg)<input id="e-kg" placeholder="예: 950~1,050"></label>
+
+      <label class="full">비고<textarea id="e-memo"></textarea></label>
+    </div>
+    <div class="df">
+      <button type="button" class="btn del" id="del" hidden>삭제</button>
+      <button type="button" class="btn ghost" id="cancel">닫기</button>
+      <button type="submit" class="btn" id="save">저장</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="sg-list"><option>9254S</option><option>62B</option></datalist>
+<datalist id="cust-list"></datalist>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GB=['전체','수출','내수','자동차'];
+const FIELDS={kind:'e-kind',gb:'e-gb',sg:'e-sg',cust:'e-cust',shot:'e-shot',bgm:'e-bgm',d2:'e-d2',vis:'e-vis',visd:'e-visd',ectn:'e-ectn',ectr:'e-ectr',ecta:'e-ecta',unit:'e-unit',kg:'e-kg',memo:'e-memo'};
+const COLS={
+  신선:[['구분','gb'],['강종','sg'],['업체명','cust'],['쇼트기','shot'],['BGM','bgm'],['2차신선','d2'],['외관확인','vis'],['외관확인 내용','visd'],['비고','memo'],['수정일','upd']],
+  열처리:[['구분','gb'],['강종','sg'],['BUYER(업체)','cust'],['ECT 회수','ectn'],['ECT 범위','ectr'],['범위 이상 시 조치','ecta'],['단중','unit'],['중량 제한(kg)','kg'],['비고','memo'],['수정일','upd']]
+};
+const st={kind:'신선',gb:'전체',sg:'전체',q:'',rows:[],edit:null};
+try{const s=JSON.parse(localStorage.getItem('itw-f')||'{}');Object.assign(st,{kind:s.kind||'신선',gb:s.gb||'전체',sg:s.sg||'전체'})}catch{}
+let db=null,col=null,canWrite=true;
+
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const keep=()=>{try{localStorage.setItem('itw-f',JSON.stringify({kind:st.kind,gb:st.gb,sg:st.sg}))}catch{}};
+
+function filtered(){
+  const q=st.q.trim().toLowerCase();
+  return st.rows.filter(r=>r.kind===st.kind&&(st.gb==='전체'||r.gb===st.gb)&&(st.sg==='전체'||r.sg===st.sg)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(a.gb+a.sg+a.cust).localeCompare(b.gb+b.sg+b.cust,'ko'));
+}
+function chips(){
+  const sgs=['전체',...new Set(['9254S','62B',...st.rows.map(r=>r.sg).filter(Boolean)])];
+  if(!sgs.includes(st.sg))st.sg='전체';
+  $('f-gb').innerHTML=GB.map(g=>`<button class="chip" data-gb="${esc(g)}" aria-pressed="${st.gb===g}">${esc(g)}</button>`).join('');
+  $('f-sg').innerHTML=sgs.map(g=>`<button class="chip" data-sg="${esc(g)}" aria-pressed="${st.sg===g}">${esc(g)}</button>`).join('');
+  $('sg-list').innerHTML=sgs.slice(1).map(s=>`<option>${esc(s)}</option>`).join('');
+  $('cust-list').innerHTML=[...new Set(st.rows.map(r=>r.cust).filter(Boolean))].sort().map(s=>`<option>${esc(s)}</option>`).join('');
+}
+function cell(r,k){
+  const v=r[k]??'';
+  if(k==='gb')return `<span class="tag ${esc(v)}">${esc(v)}</span>`;
+  if(['shot','bgm','d2','vis'].includes(k)&&(v==='사용'||v==='유'||v==='필요'))return `<span class="y">${esc(v)}</span>`;
+  if(k==='memo'||k==='ecta')return `<div class="memo">${esc(v)}</div>`;
+  if(k==='cust')return `<b>${esc(v)}</b>`;
+  return esc(v);
+}
+function render(){
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.k===st.kind);
+  $('cnt-s').textContent=st.rows.filter(r=>r.kind==='신선').length;
+  $('cnt-h').textContent=st.rows.filter(r=>r.kind==='열처리').length;
+  chips();
+  const rows=filtered(),cols=COLS[st.kind];
+  $('shown').textContent=`${st.kind} ${rows.length}건 표시`;
+  if(!rows.length){$('list').innerHTML=`<div class="empty">${st.rows.some(r=>r.kind===st.kind)?'조건에 맞는 특이사항이 없습니다.':`등록된 ${st.kind} 특이사항이 없습니다.<br>오른쪽 위 <b>+ 특이사항 등록</b>으로 추가하세요.`}</div>`;return}
+  $('list').innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0">${cols.map(c=>`<td>${cell(r,c[1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function showKind(){const k=$('e-kind').value;for(const e of document.querySelectorAll('.s-only'))e.hidden=k!=='신선';for(const e of document.querySelectorAll('.h-only'))e.hidden=k!=='열처리';$('l-cust').firstChild.textContent=k==='열처리'?'업체명 (수출 BUYER)':'업체명'}
+function open(r){
+  st.edit=r?.id||null;
+  $('dlg-t').textContent=r?'특이사항 수정':'특이사항 등록';
+  for(const [k,id] of Object.entries(FIELDS))$(id).value=r?(r[k]??''):'';
+  if(!r){$('e-kind').value=st.kind;$('e-gb').value=st.gb==='전체'?'수출':st.gb;$('e-sg').value=st.sg==='전체'?'':st.sg}
+  $('del').hidden=!r;
+  showKind();$('dlg').showModal();
+}
+async function save(){
+  if(!col){toast('저장소에 연결되지 않아 저장할 수 없습니다');return}
+  if(!canWrite){toast('보기 권한만 있어 저장할 수 없습니다');return}
+  const r={};for(const [k,id] of Object.entries(FIELDS))r[k]=$(id).value.trim();
+  if(r.kind==='신선'){for(const k of['ectn','ectr','ecta','unit','kg'])r[k]=''}else{for(const k of['shot','bgm','d2','vis','visd'])r[k]=''}
+  r.upd=today();
+  const id=st.edit||('n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  try{await db.doc('notes/'+id).set(r);$('dlg').close();toast('저장했습니다')}
+  catch(e){toast('저장 실패: '+(e?.message||e))}
+}
+let delArm=0;
+async function del(){
+  if(!st.edit)return;
+  if(Date.now()-delArm>3000){delArm=Date.now();$('del').textContent='한 번 더 누르면 삭제';setTimeout(()=>$('del').textContent='삭제',3000);return}
+  try{await db.doc('notes/'+st.edit).delete();$('dlg').close();toast('삭제했습니다')}catch(e){toast('삭제 실패: '+(e?.message||e))}
+  $('del').textContent='삭제';delArm=0;
+}
+async function copy(){
+  const cols=COLS[st.kind],rows=filtered();
+  const tsv=[cols.map(c=>c[0]).join('\t'),...rows.map(r=>cols.map(c=>String(r[c[1]]??'').replace(/[\t\n\r]+/g,' ')).join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tsv);toast(`${rows.length}건 복사 — 엑셀에 붙여넣기 하세요`)}catch{toast('복사가 허용되지 않았습니다')}
+}
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.kind=b.dataset.k;keep();render()}});
+document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.gb)st.gb=b.dataset.gb;if(b.dataset.sg)st.sg=b.dataset.sg;keep();render()});
+$('f-q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('list').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)open(st.rows.find(r=>r.id===tr.dataset.id))});
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-id]');if(tr)open(st.rows.find(r=>r.id===tr.dataset.id))}});
+$('add').addEventListener('click',()=>open(null));
+$('e-kind').addEventListener('change',showKind);
+$('cancel').addEventListener('click',()=>$('dlg').close());
+$('frm').addEventListener('submit',e=>{e.preventDefault();save()});
+$('del').addEventListener('click',del);
+$('copy').addEventListener('click',copy);
+addEventListener('claude:export',e=>{const cols=COLS[st.kind];e.detail.setRows('#list',filtered().map(r=>Object.fromEntries([['공정',r.kind],...cols.map(c=>[c[0],r[c[1]]??''])])))});
+render();
+
+const timer=setTimeout(()=>{if(!col)$('status').textContent='저장소 연결이 늦어지고 있습니다. 잠시 후 다시 열어 주세요.'},10000);
+(async()=>{
+  db=await window.claude?.use?.('db');
+  if(!db){clearTimeout(timer);$('status').textContent='저장소에 연결할 수 없어 조회·저장이 되지 않습니다 (로그인 확인).';return}
+  col=db.collection('notes');
+  col.onSnapshot(s=>{
+    clearTimeout(timer);
+    st.rows=s.docs.map(d=>({id:d.id,...d.data()}));
+    $('status').textContent=`전체 ${st.rows.length}건 · 실시간 반영`;
+    render();
+  },err=>{clearTimeout(timer);$('status').textContent='불러오기 실패: '+(err?.message||err)});
+})();
+}
+</script>
+</body>
+</html>
